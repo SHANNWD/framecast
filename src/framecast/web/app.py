@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from framecast.audio import build_narration_and_timings
+from framecast.blueprints import get_style_blueprint_markdown
 from framecast.compositor import compose_video
 from framecast.config import get_settings
 from framecast.models import (
@@ -57,6 +58,14 @@ def api_styles() -> Dict[str, Any]:
     return {"styles": [p.model_dump(mode="json") for p in packs.values()]}
 
 
+@app.get("/api/styles/{slug}/prompt")
+def api_style_prompt(slug: str) -> Dict[str, Any]:
+    try:
+        return {"slug": slug, "prompt_markdown": get_style_blueprint_markdown(slug)}
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @app.get("/api/voices")
 def api_voices() -> Dict[str, Any]:
     return {"voices": [v.model_dump(mode="json") for v in list_narration_voices()]}
@@ -96,7 +105,7 @@ async def api_create_job(
     idea: str = Form(...),
     style_pack: str = Form("hormozi-punch"),
     aspect_ratio: str = Form("9:16"),
-    visual_backend: str = Form("local_motion"),
+    visual_backend: str = Form("auto"),
     tts_backend: str = Form("edge"),
     tts_voice: str = Form("andrew-creator-warm"),
     sfx_backend: str = Form("auto"),

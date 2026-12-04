@@ -69,6 +69,10 @@ def test_web_studio_routes() -> None:
     assert r_styles.status_code == 200
     assert len(r_styles.json()["styles"]) >= 20
 
+    r_prompt = client.get("/api/styles/glassmorphism-saas/prompt")
+    assert r_prompt.status_code == 200
+    assert "Glassmorphism SaaS" in r_prompt.json()["prompt_markdown"]
+
     r_voices = client.get("/api/voices")
     assert r_voices.status_code == 200
     assert len(r_voices.json()["voices"]) == 20

@@ -10,6 +10,7 @@ from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.table import Table
 
+from framecast.blueprints import get_style_blueprint_markdown
 from framecast.config import get_settings
 from framecast.models import AspectRatio, ProjectRequest, list_style_packs, save_style_pack
 from framecast.pipeline import run_pipeline
@@ -46,6 +47,15 @@ def list_styles() -> None:
             pack.description,
         )
     console.print(table)
+
+
+@app.command("blueprint")
+def show_blueprint(
+    style: str = typer.Argument(..., help="StylePack slug (e.g. glassmorphism-saas, hormozi-punch)."),
+) -> None:
+    """Print the full LLM graphic prompt script & Remotion choreography blueprint for a style."""
+    md = get_style_blueprint_markdown(style)
+    console.print(md)
 
 
 @app.command("voices")
@@ -114,7 +124,7 @@ def create_video(
     out: Optional[Path] = typer.Option(None, "--out", "-o", help="Output MP4 path."),
     duration: Optional[float] = typer.Option(None, "--duration", "-d", help="Target duration in seconds."),
     aspect: Optional[AspectRatio] = typer.Option(None, "--aspect", "-a", help="Override aspect ratio (9:16, 16:9, 1:1)."),
-    backend: str = typer.Option("local_motion", "--backend", "-b", help="Visual backend: local_motion | gemini_veo | fal | comfyui."),
+    backend: str = typer.Option("auto", "--backend", "-b", help="Visual backend: auto (remotion if ready) | remotion | local_motion | gemini_veo | fal | comfyui."),
     tts: str = typer.Option("edge", "--tts", help="TTS backend: edge | openai | elevenlabs | silent."),
     voice: str = typer.Option("andrew-creator-warm", "--voice", help="Narration voice profile ID or Edge voice name."),
     sfx: str = typer.Option("auto", "--sfx", help="SFX backend: auto (earshot->openverse->procedural) | earshot | openverse | procedural | none."),

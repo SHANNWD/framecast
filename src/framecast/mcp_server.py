@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import List, Optional
 
+from framecast.blueprints import get_style_blueprint_markdown
 from framecast.config import get_settings
 from framecast.director import generate_storyboard
 from framecast.models import AspectRatio, ProjectRequest, list_style_packs, save_style_pack
@@ -32,6 +33,11 @@ def main() -> None:
         cfg = get_settings()
         packs = list_style_packs(cfg.framecast_style_packs_dir)
         return json.dumps({k: v.model_dump(mode="json") for k, v in packs.items()}, indent=2)
+
+    @mcp.tool()
+    def get_style_blueprint(style_slug: str) -> str:
+        """Return the detailed LLM prompt script, Remotion spring physics, and scene choreography for a graphic style."""
+        return get_style_blueprint_markdown(style_slug)
 
     @mcp.tool()
     def get_narration_voices() -> str:
@@ -87,7 +93,7 @@ def main() -> None:
         reference_video: Optional[str] = None,
         style_pack: str = "hormozi-punch",
         aspect_ratio: str = "9:16",
-        visual_backend: str = "local_motion",
+        visual_backend: str = "auto",
         tts_backend: str = "edge",
         tts_voice: str = "andrew-creator-warm",
         sfx_backend: str = "auto",

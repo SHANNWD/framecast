@@ -1,4 +1,4 @@
-"""Director agent: turns an Idea + Reference Images + StylePack into a Storyboard."""
+"""Director agent: turns an Idea + Reference Images + Graphic Style Blueprint into a Storyboard."""
 
 from __future__ import annotations
 
@@ -8,12 +8,13 @@ from typing import Any, Dict, List, Optional
 
 import httpx
 
+from framecast.blueprints import get_style_blueprint_markdown
 from framecast.config import Settings, get_settings
 from framecast.models import Shot, Storyboard, StylePack
 
-SYSTEM_PROMPT = """You are FrameCast Director, an elite short-form video director.
-Given a user's IDEA, optional REFERENCE IMAGES, and a target STYLE PACK (cut rhythm and tone),
-write a tight, high-retention multi-shot storyboard.
+SYSTEM_PROMPT = """You are FrameCast Director, an elite Remotion motion-graphics video director & scriptwriter.
+Given a user's IDEA, optional REFERENCE IMAGES, and the full GRAPHIC STYLE PROMPT BLUEPRINT,
+write a tight, high-retention multi-scene storyboard with natural, conversational human narration.
 
 Rules:
 - Return ONLY valid JSON matching:
@@ -22,23 +23,39 @@ Rules:
     "shots": [
       {
         "role": "hook" | "body" | "proof" | "cta",
-        "narration": "Spoken words for this shot (concise, natural, matched to shot duration)",
-        "visual_prompt": "Visual description preserving consistency with the reference image",
+        "scene_type": "hero_reveal" | "feature_callout" | "detail_zoom" | "metric_proof" | "editorial_quote" | "cta_end",
+        "narration": "Natural spoken words (~2.4 words/sec, contractions, conversational tone)",
+        "headline": "2-5 word punchy on-screen graphic title",
+        "subtext": "Optional short subtitle or CTA line",
+        "callouts": ["Feature 1", "Feature 2", "Feature 3"],
+        "metric_value": "Optional bold stat like 9 BAR or 30s, else null",
+        "metric_label": "Optional stat label like EXTRACTION, else null",
+        "visual_prompt": "Visual direction preserving consistency with the reference image",
         "camera_motion": "push_in" | "pull_out" | "pan_left" | "pan_right" | "ken_burns",
-        "overlay_label": "Optional 2-4 word HUD badge or null"
+        "overlay_label": "2-4 word HUD badge or null"
       }
     ]
   }
-- Shot 1 MUST be a scroll-stopping hook (<= 10 words spoken).
-- Final shot MUST be a crisp CTA or payoff.
-- Keep spoken words proportional to each shot's duration (~2.5 words per second).
+- NEVER repeat the same scene_type back-to-back. Vary layouts across hero_reveal, feature_callout, detail_zoom, metric_proof, editorial_quote, and cta_end.
+- Shot 1 MUST be a scroll-stopping spoken hook (<= 9 words) with scene_type="hero_reveal".
+- Final shot MUST be a crisp payoff with scene_type="cta_end".
+- Write spoken narration for the ear: natural contractions, no stiff marketing buzzwords.
 """
+
+SCENE_SEQUENCE = [
+    "hero_reveal",
+    "feature_callout",
+    "detail_zoom",
+    "metric_proof",
+    "editorial_quote",
+    "cta_end",
+]
 
 
 def _target_shot_durations(style: StylePack, target_duration: Optional[float]) -> List[float]:
     base = list(style.pacing.shot_durations) or [style.pacing.avg_shot_seconds] * 4
     if target_duration is None:
-        return base[:6] if len(base) >= 3 else (base * 2)[:4]
+        return base[:5] if len(base) >= 4 else (base * 2)[:5]
 
     durations: List[float] = []
     total = 0.0
@@ -81,7 +98,7 @@ def _call_anthropic(prompt: str, settings: Settings) -> Optional[Dict[str, Any]]
         },
         json={
             "model": model,
-            "max_tokens": 1400,
+            "max_tokens": 1800,
             "system": SYSTEM_PROMPT,
             "messages": [{"role": "user", "content": prompt}],
         },
@@ -140,52 +157,123 @@ def _call_gemini(prompt: str, settings: Settings) -> Optional[Dict[str, Any]]:
     return _extract_json_block(text)
 
 
+def _extract_idea_highlights(idea: str) -> tuple[str, List[str], str]:
+    """Derive a punchy short subject, 3 callout phrases, and an optional metric from the idea."""
+    clean = re.sub(r"^\d+[- ]?(second|sec|s)\s+", "", idea.strip(), flags=re.IGNORECASE)
+    words = clean.rstrip(".").split()
+    subject = " ".join(words[:6]) if len(words) > 6 else clean
+
+    # Extract meaningful noun chunks / comma phrases or fall back to smart descriptive tags
+    parts = [p.strip(" .") for p in re.split(r"[,;]|\bwith\b|\bfor\b", clean, flags=re.IGNORECASE) if p.strip()]
+    callouts = [p[:34].title() for p in parts[1:4] if len(p) > 3]
+    defaults = ["Precision Craft", "Studio Finish", "Zero Compromises"]
+    while len(callouts) < 3:
+        callouts.append(defaults[len(callouts)])
+
+    metric_match = re.search(r"(\d+\s*(?:bar|sec|s|x|%|k|min|hrs?))", idea, flags=re.IGNORECASE)
+    metric_val = metric_match.group(1).upper() if metric_match else "30 SEC"
+    return subject, callouts[:3], metric_val
+
+
 def _offline_storyboard(
     idea: str,
     durations: List[float],
     ref_count: int,
     style: StylePack,
 ) -> Dict[str, Any]:
-    """Deterministic, punchy storyboard builder when no LLM key is configured."""
-    clean_idea = idea.strip().rstrip(".")
-    words = clean_idea.split()
-    topic_short = " ".join(words[:7]) if len(words) > 7 else clean_idea
-
+    """Build a varied multi-scene storyboard with natural spoken cadence when no LLM key is set."""
+    subject, callouts, metric_val = _extract_idea_highlights(idea)
     motions = ["push_in", "pan_right", "ken_burns", "pan_left", "pull_out"]
-    templates = [
-        ("hook", f"Stop scrolling — look at {topic_short}.", f"Dramatic hero opening shot of {clean_idea}, crisp lighting, keeping exact reference subject identity.", "HOOK"),
-        ("body", f"Most people miss why {topic_short} changes everything.", f"Close-up detail reveal of {clean_idea}, dynamic {style.name} color grade.", "THE DETAIL"),
-        ("proof", "Built with precision from the very first frame.", f"Side-angle studio motion shot highlighting texture and craft of {clean_idea}.", "CRAFT"),
-        ("body", "Every cut matches the rhythm so your audience stays locked in.", f"Smooth sweeping movement around {clean_idea}, dramatic depth of field.", "FLOW"),
-        ("cta", f"Drop a comment if you want to try {topic_short} next.", f"Bold wide payoff hero frame of {clean_idea}, clean negative space for CTA.", "TRY IT"),
+
+    scene_blueprints = [
+        {
+            "role": "hook",
+            "scene_type": "hero_reveal",
+            "narration": f"Wait — take a closer look at {subject}.",
+            "headline": subject.title(),
+            "subtext": f"{style.name} Edition",
+            "callouts": [],
+            "metric_value": None,
+            "metric_label": None,
+            "label": "THE REVEAL",
+        },
+        {
+            "role": "body",
+            "scene_type": "feature_callout",
+            "narration": f"Here's what actually makes {subject} stand out.",
+            "headline": "Built Different",
+            "subtext": "",
+            "callouts": callouts,
+            "metric_value": None,
+            "metric_label": None,
+            "label": "KEY DETAILS",
+        },
+        {
+            "role": "proof",
+            "scene_type": "detail_zoom",
+            "narration": "Every angle and surface detail is dialed in cleanly.",
+            "headline": "Up Close & Crisp",
+            "subtext": callouts[0],
+            "callouts": [],
+            "metric_value": None,
+            "metric_label": None,
+            "label": "MACRO",
+        },
+        {
+            "role": "body",
+            "scene_type": "metric_proof",
+            "narration": f"And it delivers real results in {metric_val.lower()} flat.",
+            "headline": "Zero Guesswork",
+            "subtext": "",
+            "callouts": [],
+            "metric_value": metric_val,
+            "metric_label": "PERFORMANCE",
+            "label": "THE PROOF",
+        },
+        {
+            "role": "cta",
+            "scene_type": "cta_end",
+            "narration": "Save this setup so you can try it next.",
+            "headline": "Save This Setup",
+            "subtext": "Built with FrameCast",
+            "callouts": [],
+            "metric_value": None,
+            "metric_label": None,
+            "label": "NEXT STEP",
+        },
     ]
 
     shots: List[Dict[str, Any]] = []
     for i, dur in enumerate(durations):
         if i == 0:
-            role, narr, vprompt, label = templates[0]
+            tpl = dict(scene_blueprints[0])
         elif i == len(durations) - 1:
-            role, narr, vprompt, label = templates[-1]
+            tpl = dict(scene_blueprints[-1])
         else:
-            role, narr, vprompt, label = templates[1 + ((i - 1) % 3)]
+            tpl = dict(scene_blueprints[1 + ((i - 1) % 3)])
 
-        # Trim narration slightly if the shot is very short
-        max_words = max(4, int(round(dur * 2.8)))
-        narr_words = narr.split()
+        max_words = max(5, int(round(dur * 2.8)))
+        narr_words = str(tpl["narration"]).split()
         if len(narr_words) > max_words:
-            narr = " ".join(narr_words[:max_words]).rstrip(",;-") + "."
+            tpl["narration"] = " ".join(narr_words[:max_words]).rstrip(",;-") + "."
 
         shots.append({
-            "role": role,
-            "narration": narr,
-            "visual_prompt": vprompt,
+            "role": tpl["role"],
+            "scene_type": tpl["scene_type"],
+            "narration": tpl["narration"],
+            "headline": tpl["headline"],
+            "subtext": tpl["subtext"],
+            "callouts": tpl["callouts"],
+            "metric_value": tpl["metric_value"],
+            "metric_label": tpl["metric_label"],
+            "visual_prompt": f"{tpl['scene_type']} of {idea} in {style.name} style.",
             "camera_motion": motions[i % len(motions)],
-            "overlay_label": label,
+            "overlay_label": tpl["label"],
             "reference_image_index": (i % ref_count) if ref_count > 0 else None,
         })
 
     return {
-        "title": topic_short.title(),
+        "title": subject.title(),
         "shots": shots,
     }
 
@@ -197,18 +285,22 @@ def generate_storyboard(
     target_duration: Optional[float] = None,
     settings: Optional[Settings] = None,
 ) -> Storyboard:
-    """Create a multi-shot Storyboard aligned with the StylePack pacing."""
+    """Create a multi-scene Storyboard aligned with the StylePack and its prompt blueprint."""
     cfg = settings or get_settings()
     refs = list(reference_images or [])
     durations = _target_shot_durations(style, target_duration)
 
+    try:
+        blueprint_md = get_style_blueprint_markdown(style.slug)
+    except FileNotFoundError:
+        blueprint_md = f"Style: {style.name} ({style.description})"
+
     user_prompt = (
         f"IDEA: {idea}\n"
-        f"STYLE PACK: {style.name} ({style.description})\n"
         f"REFERENCE IMAGES PROVIDED: {len(refs)}\n"
         f"REQUIRED SHOT COUNT: {len(durations)}\n"
-        f"SHOT DURATIONS (seconds): {durations}\n"
-        "Ensure visual_prompt preserves the subject/style of the reference image(s)."
+        f"SHOT DURATIONS (seconds): {durations}\n\n"
+        f"--- GRAPHIC STYLE PROMPT BLUEPRINT ---\n{blueprint_md}\n"
     )
 
     raw: Optional[Dict[str, Any]] = None
@@ -219,11 +311,7 @@ def generate_storyboard(
         "openai": _call_openai,
     }
 
-    order = (
-        [provider]
-        if provider in callers
-        else ["anthropic", "gemini", "openai"]
-    )
+    order = [provider] if provider in callers else ["anthropic", "gemini", "openai"]
     for name in order:
         if provider == "offline":
             break
@@ -241,15 +329,22 @@ def generate_storyboard(
     while len(raw_shots) < len(durations):
         raw_shots.append(raw_shots[-1])
 
+    valid_scenes = set(SCENE_SEQUENCE)
     shots: List[Shot] = []
     for idx, dur in enumerate(durations):
         item = raw_shots[idx]
         role = item.get("role", "body")
         if role not in {"hook", "body", "proof", "cta"}:
             role = "hook" if idx == 0 else ("cta" if idx == len(durations) - 1 else "body")
+
+        scene_type = item.get("scene_type", SCENE_SEQUENCE[idx % len(SCENE_SEQUENCE)])
+        if scene_type not in valid_scenes:
+            scene_type = "hero_reveal" if idx == 0 else ("cta_end" if idx == len(durations) - 1 else "feature_callout")
+
         motion = item.get("camera_motion", "push_in")
         if motion not in {"push_in", "pull_out", "pan_left", "pan_right", "ken_burns", "static"}:
             motion = "push_in"
+
         ref_idx = item.get("reference_image_index")
         if refs and (ref_idx is None or not isinstance(ref_idx, int)):
             ref_idx = idx % len(refs)
@@ -260,8 +355,14 @@ def generate_storyboard(
             Shot(
                 index=idx,
                 role=role,
+                scene_type=scene_type,
                 duration_seconds=dur,
                 narration=str(item.get("narration", "")).strip() or idea,
+                headline=str(item.get("headline", "")).strip() or idea[:36],
+                subtext=str(item.get("subtext", "")).strip(),
+                callouts=[str(c) for c in (item.get("callouts") or [])][:3],
+                metric_value=item.get("metric_value"),
+                metric_label=item.get("metric_label"),
                 visual_prompt=str(item.get("visual_prompt", "")).strip() or idea,
                 camera_motion=motion,
                 reference_image_index=ref_idx,

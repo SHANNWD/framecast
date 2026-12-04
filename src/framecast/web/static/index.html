@@ -84,7 +84,9 @@
         <div>
           <label class="field-label" for="visualBackend">Visual Backend</label>
           <select id="visualBackend">
-            <option value="local_motion" selected>Local Motion (Zero-GPU)</option>
+            <option value="auto" selected>Auto (Remotion Code / Local Motion)</option>
+            <option value="remotion">Remotion (.tsx Motion Graphics)</option>
+            <option value="local_motion">Local Motion (Fast Zero-Node)</option>
             <option value="gemini_veo">Gemini Veo (I2V)</option>
             <option value="fal">Fal.ai (Wan / Kling)</option>
             <option value="comfyui">ComfyUI (Local I2V)</option>

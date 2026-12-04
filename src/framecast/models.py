@@ -122,8 +122,21 @@ class Shot(BaseModel):
 
     index: int
     role: Literal["hook", "body", "proof", "cta"] = "body"
+    scene_type: Literal[
+        "hero_reveal",
+        "feature_callout",
+        "detail_zoom",
+        "metric_proof",
+        "editorial_quote",
+        "cta_end",
+    ] = "hero_reveal"
     duration_seconds: float = Field(default=2.4, ge=0.6, le=15.0)
     narration: str
+    headline: str = ""
+    subtext: str = ""
+    callouts: List[str] = Field(default_factory=list)
+    metric_value: Optional[str] = None
+    metric_label: Optional[str] = None
     visual_prompt: str
     camera_motion: Literal["push_in", "pull_out", "pan_left", "pan_right", "ken_burns", "static"] = "push_in"
     reference_image_index: Optional[int] = 0
@@ -154,7 +167,7 @@ class ProjectRequest(BaseModel):
     style_pack: str = "hormozi-punch"
     aspect_ratio: Optional[AspectRatio] = None
     target_duration: Optional[float] = Field(default=None, ge=5.0, le=90.0)
-    visual_backend: str = "local_motion"
+    visual_backend: str = "auto"
     tts_backend: str = "edge"
     tts_voice: str = "andrew-creator-warm"
     sfx_backend: str = "auto"

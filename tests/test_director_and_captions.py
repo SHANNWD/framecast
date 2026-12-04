@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from framecast.blueprints import STYLE_SPECS, get_style_blueprint_markdown
 from framecast.captions import group_words_into_phrases, render_caption_overlay
 from framecast.config import Settings
 from framecast.director import generate_storyboard
@@ -23,9 +24,20 @@ def test_director_offline_storyboard_with_refs() -> None:
     )
     assert len(sb.shots) >= 3
     assert sb.shots[0].role == "hook"
+    assert sb.shots[0].scene_type == "hero_reveal"
     assert sb.shots[-1].role == "cta"
+    assert sb.shots[-1].scene_type == "cta_end"
+    assert len({s.scene_type for s in sb.shots}) >= 3
     assert sb.shots[0].reference_image_index == 0
     assert sb.shots[1].reference_image_index == 1
+
+
+def test_all_20_style_blueprints_exist() -> None:
+    assert len(STYLE_SPECS) == 20
+    for slug in STYLE_SPECS:
+        md = get_style_blueprint_markdown(slug)
+        assert "Multi-Scene Choreography Prompt" in md
+        assert "Copy-Paste LLM Prompt Template" in md
 
 
 def test_vision_qa_avoids_bottom_subject() -> None:

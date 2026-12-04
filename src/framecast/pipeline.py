@@ -13,6 +13,7 @@ from framecast.compositor import compose_video
 from framecast.config import Settings, get_settings
 from framecast.director import generate_storyboard
 from framecast.generators import get_visual_generator
+from framecast.generators.remotion_renderer import remotion_is_ready, render_with_remotion
 from framecast.models import (
     ProjectRequest,
     Shot,
@@ -146,38 +147,80 @@ def run_pipeline(
         settings=cfg,
     )
 
-    total_shots = max(1, len(storyboard.shots))
-    for i, shot in enumerate(storyboard.shots):
-        pct = 55 + int(25 * (i / total_shots))
-        notify(f"Rendering shot {i + 1}/{total_shots} + Vision QA...", pct)
-        generate_shot_asset(
-            shot=shot,
+    storyboard_path = job_dir / "storyboard.json"
+    final_mp4 = output_path or (job_dir / "final_reel.mp4")
+
+    use_remotion = (
+        request.visual_backend == "remotion"
+        or (request.visual_backend == "auto" and remotion_is_ready())
+    )
+
+    if use_remotion:
+        # Run Vision QA directly on each reference image (fast) and let Remotion compose all scenes
+        import cv2
+
+        from framecast.vision_qa import choose_caption_zone, detect_subject_box
+
+        for shot in storyboard.shots:
+            if (
+                shot.reference_image_index is not None
+                and 0 <= shot.reference_image_index < len(storyboard.reference_images)
+            ):
+                ref_p = Path(storyboard.reference_images[shot.reference_image_index])
+                if ref_p.is_file():
+                    img = cv2.imread(str(ref_p))
+                    if img is not None:
+                        box = detect_subject_box(img)
+                        shot.subject_box = box
+                        shot.caption_zone = choose_caption_zone(box)
+                        shot.qa_score = 1.0
+
+        storyboard_path.write_text(
+            json.dumps(storyboard.model_dump(mode="json"), indent=2),
+            encoding="utf-8",
+        )
+        notify("Rendering multi-scene motion graphics with Remotion...", 75)
+        render_with_remotion(
             storyboard=storyboard,
             style=style,
-            work_dir=job_dir,
-            visual_backend=request.visual_backend,
+            words=word_timings,
+            audio_path=audio_path,
+            output_path=final_mp4,
+            job_id=jid,
             hd=request.hd,
-            settings=cfg,
+            safe_zone_hud=request.safe_zone_hud,
+        )
+    else:
+        total_shots = max(1, len(storyboard.shots))
+        for i, shot in enumerate(storyboard.shots):
+            pct = 55 + int(25 * (i / total_shots))
+            notify(f"Rendering shot {i + 1}/{total_shots} + Vision QA...", pct)
+            generate_shot_asset(
+                shot=shot,
+                storyboard=storyboard,
+                style=style,
+                work_dir=job_dir,
+                visual_backend=request.visual_backend,
+                hd=request.hd,
+                settings=cfg,
+            )
+
+        storyboard_path.write_text(
+            json.dumps(storyboard.model_dump(mode="json"), indent=2),
+            encoding="utf-8",
         )
 
-    storyboard_path = job_dir / "storyboard.json"
-    storyboard_path.write_text(
-        json.dumps(storyboard.model_dump(mode="json"), indent=2),
-        encoding="utf-8",
-    )
-
-    notify("Compositing final video & kinetic captions...", 88)
-    final_mp4 = output_path or (job_dir / "final_reel.mp4")
-    compose_video(
-        shots=storyboard.shots,
-        style=style,
-        words=word_timings,
-        audio_path=audio_path,
-        output_path=final_mp4,
-        work_dir=job_dir,
-        hd=request.hd,
-        safe_zone_hud=request.safe_zone_hud,
-    )
+        notify("Compositing final video & kinetic captions...", 88)
+        compose_video(
+            shots=storyboard.shots,
+            style=style,
+            words=word_timings,
+            audio_path=audio_path,
+            output_path=final_mp4,
+            work_dir=job_dir,
+            hd=request.hd,
+            safe_zone_hud=request.safe_zone_hud,
+        )
 
     notify("Done!", 100)
     return PipelineResult(

@@ -24,6 +24,11 @@ tmp/
 *.mp3
 !assets/demo/*.gif
 
+# Node / Remotion
+remotion/node_modules/
+remotion/out/
+remotion/public/assets/
+
 # OS / IDE
 .DS_Store
 Thumbs.db

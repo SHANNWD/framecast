@@ -2,9 +2,9 @@
 
 # FrameCast
 
-**Reference-Image Video Director & Viral Style Cloner with Subject-Aware Kinetic Captions**
+**Claude-Skill-Driven Remotion (`.tsx`/`.js`) Video Director & Viral Style Cloner with Subject-Aware Kinetic Captions**
 
-Turn **1 idea + 1 reference image + any style (preset or reference video)** into a fully directed, voice-synced, captioned Reel/Short — locally with **zero GPU required**, or supercharged with **Claude, Gemini Veo, Fal (Wan/Kling), and ComfyUI**.
+Connect **Claude Code, Antigravity, or Cursor** (via `CLAUDE.md` + `SKILL.md` + 20 detailed graphic prompt blueprints) **OR** run standalone via Web Studio / CLI: turn **1 idea + 1 reference image + any style** into a **multi-scene motion-graphics video** with natural human narration and Earshot/Openverse SFX.
 
 [![CI](https://github.com/SHANNWD/framecast/actions/workflows/ci.yml/badge.svg)](https://github.com/SHANNWD/framecast/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -16,21 +16,20 @@ Turn **1 idea + 1 reference image + any style (preset or reference video)** into
 
 ## Why FrameCast?
 
-Most open-source AI short generators either dump generic stock footage (`MoneyPrinterTurbo` / `ShortGPT`) or only burn subtitles onto an existing clip (`ai-video-captions`). **FrameCast** combines **multi-shot reference-image direction** with **viral style cloning**:
+Most open-source AI short generators either dump generic stock footage (`MoneyPrinterTurbo` / `ShortGPT`) or loop a single static image with subtitles. **FrameCast** is built to be **LLM-First & Code-Driven**:
 
-1. **Dual-Input Workflow From the Start:**
-   - **Idea + Reference Image(s):** Drop a product photo, avatar, or moodboard alongside a 1-sentence idea. Every shot preserves visual continuity with your reference image.
-   - **20 Graphic Style Packs or Clone Any Reference Video:** Pick from **20 distinct graphic styles** (`hormozi-punch`, `glassmorphism-saas`, `sunset-gradient`, `retro-arcade-80s`, `dev-terminal-mono`, `bicolor-streetwear`, `comic-pop-viral`, `vogue-quote-story`, `cyberpunk-hud`, `anamorphic-cinema`, `artisan-chalk`, `luxury-gold-noir`, `fitness-adrenaline`, `podcast-clip-pro`, `indie-founder-log`, `tokyo-night-drift`, and more) **OR** upload any `.mp4` Reel/Short to clone its cut rhythm, color grade, and caption aesthetic into a portable `.json` Style Pack.
-2. **20 Natural Human Narration Voices + Earshot & Openverse SFX:**
-   - **20 Curated Voice Profiles:** Choose from 20 natural human-cadence narration voices across US, UK, AU, IN, CA, IE, and NZ accents (`framecast voices`), powered by Edge Neural TTS (free), OpenAI TTS, or ElevenLabs with natural pause shaping.
-   - **Earshot + Openverse API + Procedural SFX:** Automatically adds cut whooshes, pops, risers, and sub-drops via **Earshot** (local CPU SFX), **Openverse API** (CC0/commercial sound effects & auto-ducked background music), or built-in offline procedural synthesis.
-3. **Smart Subject-Aware Kinetic Captions (15 Graphic Presets):**
-   - Detects faces and salient product regions per shot and automatically places word-synced kinetic captions away from your subject and Instagram Reels UI dead zones.
-   - Rendered directly via Pillow + FFmpeg (no broken `libass` fontconfig issues on Windows/macOS).
-4. **Zero-GPU Local Mode + Pluggable I2V Backends:**
-   - Works out-of-the-box on any laptop (`local_motion` 2.5D camera engine + free `edge-tts` + bundled FFmpeg).
-   - Ready to plug into **Gemini Veo (`gemini_veo`)**, **Fal.ai Wan/Kling (`fal`)**, or local **ComfyUI (`comfyui`)**, plus **Claude / Gemini / OpenAI / Ollama** for script direction and **`faster-whisper`** for millisecond word alignment.
-5. **3 Ways to Run:** Interactive **Web Studio** (`framecast studio`), **CLI** (`framecast create`), and **MCP Server** (`framecast mcp`) for Claude Code, Cursor, and Antigravity.
+1. **Claude Skill + `CLAUDE.md` + 20 Detailed Graphic Prompt Blueprints (`prompts/styles/*.md`):**
+   - Ships with `.claude/skills/framecast/SKILL.md` and `skills/framecast/SKILL.md` encoding deterministic Remotion rules (`useCurrentFrame`, `spring`, clamped `interpolate`, staggered choreography, safe zones).
+   - Every one of the **20 graphic styles** includes a detailed LLM prompt script specifying exact colors, spring physics, backdrop meshes, SVG/UI callouts, narration cadence, and SFX cues (`framecast blueprint <style>` or MCP `get_style_blueprint`).
+2. **Code-Based Remotion (`.tsx`) Multi-Scene Engine (`remotion/`):**
+   - Even from **1 reference image**, FrameCast composes distinct scenes (`hero_reveal` → `feature_callout` → `detail_zoom` → `metric_proof` → `editorial_quote` → `cta_end`) instead of repeating one flat image.
+   - Includes a ready-to-customize **Remotion** project (`remotion/src/FrameCastReel.tsx`) plus an upgraded multi-scene `local_motion` fallback when Node/Remotion isn't installed.
+3. **20 Natural Human Narration Voices + Earshot & Openverse SFX:**
+   - **20 Curated Voice Profiles:** Natural-cadence voices across US, UK, AU, IN, CA, IE, and NZ accents (`framecast voices`), powered by Edge Neural TTS (free), OpenAI TTS, or ElevenLabs with natural pause shaping.
+   - **Earshot + Openverse API + Procedural SFX:** Automatically adds cut whooshes, pops, risers, and sub-drops via **Earshot** (local CPU SFX), **Openverse API** (CC0/commercial sound effects & auto-ducked background music), or offline procedural synthesis.
+4. **Clone Any Reference Video + Subject-Aware Kinetic Captions (15 Presets):**
+   - Upload any `.mp4` Reel/Short to clone its cut rhythm, color grade, and caption aesthetic into a `.json` Style Pack.
+   - Detects faces and salient product regions per shot to keep captions out of subjects and Instagram Reels UI dead zones.
 
 ---
 
