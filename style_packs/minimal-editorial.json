@@ -1,0 +1,37 @@
+{
+  "name": "Minimal Editorial",
+  "slug": "minimal-editorial",
+  "description": "Clean luxury brand aesthetic with unhurried 3.2s pacing and understated editorial subtitles.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 3.2,
+    "min_shot_seconds": 2.4,
+    "max_shot_seconds": 4.2,
+    "shot_durations": [2.8, 3.4, 3.0, 3.2, 3.6],
+    "transition": "crossfade"
+  },
+  "color_grade": {
+    "contrast": 1.04,
+    "saturation": 0.96,
+    "brightness": 1.02,
+    "warmth": 0.02,
+    "vignette": 0.15,
+    "accent_hex": "#F59E0B"
+  },
+  "captions": {
+    "preset": "minimal-serif",
+    "words_per_line": 4,
+    "font_size": 52,
+    "primary_color": "#FAFAFA",
+    "active_color": "#F59E0B",
+    "bg_color": "#00000088",
+    "uppercase": false,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 0.96,
+    "bgm_ducking_db": -12.0,
+    "sfx_on_cuts": false
+  }
+}

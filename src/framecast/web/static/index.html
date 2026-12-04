@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameCast Studio — Reference-Image Video Director &amp; Viral Style Cloner</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-dot"></span>
+      <span class="brand-name">FrameCast</span>
+      <span class="badge">v0.1 · Open Source</span>
+    </div>
+    <div class="topbar-meta">
+      <span>Dual Input: Idea + Reference Image + Style/Video Clone</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Panel: Dual Inputs -->
+    <section class="panel panel-inputs">
+      <h2>1. Idea &amp; Reference Visuals</h2>
+      <label class="field-label" for="idea">Video Idea or Prompt</label>
+      <textarea id="idea" rows="3" placeholder="e.g. 20-second cinematic launch Reel for our matte-black smart espresso maker..."></textarea>
+      <div class="chips">
+        <button type="button" class="chip" data-idea="20-second cinematic launch Reel for a minimalist matte-black smart espresso maker">Espresso Ad</button>
+        <button type="button" class="chip" data-idea="How one solo developer built an open-source AI video studio in a weekend">Founder Story</button>
+        <button type="button" class="chip" data-idea="3 camera tricks that instantly make product photos look like studio commercials">Creator Tip</button>
+      </div>
+
+      <label class="field-label">Reference Image(s) <span class="muted">(optional — face, product, or moodboard)</span></label>
+      <div class="dropzone" id="imgDropzone">
+        <input type="file" id="refImages" accept="image/*" multiple hidden />
+        <p>Drop reference images here or <span class="link">browse</span></p>
+      </div>
+      <div id="imgPreviewList" class="thumb-grid"></div>
+
+      <h2 class="mt-lg">2. Style Source <span class="muted">(Preset or Clone Video)</span></h2>
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="preset">Viral Style Pack</button>
+        <button type="button" class="tab" data-tab="clone">Clone Reference Video</button>
+      </div>
+
+      <div id="tab-preset" class="tab-panel active">
+        <select id="styleSelect"></select>
+        <p id="styleDesc" class="hint"></p>
+      </div>
+
+      <div id="tab-clone" class="tab-panel">
+        <div class="dropzone" id="vidDropzone">
+          <input type="file" id="refVideo" accept="video/*" hidden />
+          <p id="vidLabel">Drop a viral Reel/Short (.mp4) to clone its cuts, color grade &amp; captions</p>
+        </div>
+        <div id="clonedSummary" class="cloned-card hidden"></div>
+      </div>
+
+      <h2 class="mt-lg">3. Engine &amp; Render Options</h2>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="aspectRatio">Aspect Ratio</label>
+          <select id="aspectRatio">
+            <option value="9:16" selected>9:16 (Reels / Shorts)</option>
+            <option value="16:9">16:9 (YouTube)</option>
+            <option value="1:1">1:1 (Square)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="visualBackend">Visual Backend</label>
+          <select id="visualBackend">
+            <option value="local_motion" selected>Local Motion (Zero-GPU)</option>
+            <option value="gemini_veo">Gemini Veo (I2V)</option>
+            <option value="fal">Fal.ai (Wan / Kling)</option>
+            <option value="comfyui">ComfyUI (Local I2V)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="ttsBackend">Voiceover</label>
+          <select id="ttsBackend">
+            <option value="edge" selected>Edge TTS (Free)</option>
+            <option value="openai">OpenAI TTS</option>
+            <option value="elevenlabs">ElevenLabs</option>
+            <option value="silent">Silent / Music Only</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="targetDuration">Target Length (sec)</label>
+          <input type="number" id="targetDuration" min="5" max="60" placeholder="Auto from style" />
+        </div>
+      </div>
+
+      <button type="button" id="generateBtn" class="btn-primary">Direct &amp; Render Video</button>
+
+      <div id="progressWrap" class="progress-wrap hidden">
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="progressText" class="progress-text">Starting...</div>
+      </div>
+    </section>
+
+    <!-- Middle Panel: Editable Storyboard -->
+    <section class="panel panel-storyboard">
+      <div class="panel-head">
+        <h2>Directed Storyboard</h2>
+        <span id="sbMeta" class="muted">Submit an idea to generate shots</span>
+      </div>
+      <div id="shotsContainer" class="shots-list">
+        <div class="empty-state">
+          Your multi-shot storyboard, Vision QA scores, and auto-detected caption zones will appear here.
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Video Preview + Reels Safe-Zone HUD -->
+    <section class="panel panel-preview">
+      <div class="panel-head">
+        <h2>Output Preview</h2>
+        <label class="toggle">
+          <input type="checkbox" id="safeZoneToggle" />
+          <span>Reels Safe-Zone HUD</span>
+        </label>
+      </div>
+
+      <div class="phone-stage">
+        <div class="video-frame" id="videoFrame">
+          <video id="previewVideo" controls playsinline></video>
+          <div id="reelsHud" class="reels-hud hidden">
+            <div class="hud-top">TOP BAR DEAD ZONE</div>
+            <div class="hud-icons">♡<br/>💬<br/>↗</div>
+            <div class="hud-bottom">REELS CAPTION &amp; UI DEAD ZONE</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-actions">
+        <a id="downloadVideoBtn" class="btn-secondary disabled" href="#" download>Download MP4</a>
+        <a id="downloadStyleBtn" class="btn-secondary disabled" href="#" download>Export StylePack JSON</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

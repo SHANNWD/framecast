@@ -1,0 +1,53 @@
+"""Tests for offline Director, Vision QA placement, and kinetic caption overlay."""
+
+import numpy as np
+
+from framecast.captions import group_words_into_phrases, render_caption_overlay
+from framecast.config import Settings
+from framecast.director import generate_storyboard
+from framecast.models import SubjectBox, WordTiming, load_style_pack
+from framecast.vision_qa import choose_caption_zone
+
+
+def test_director_offline_storyboard_with_refs() -> None:
+    style = load_style_pack("ugc-product-fast")
+    cfg = Settings(framecast_director_provider="offline")
+    sb = generate_storyboard(
+        idea="Minimalist matte black smart espresso machine",
+        style=style,
+        reference_images=["a.png", "b.png"],
+        target_duration=8.0,
+        settings=cfg,
+    )
+    assert len(sb.shots) >= 3
+    assert sb.shots[0].role == "hook"
+    assert sb.shots[-1].role == "cta"
+    assert sb.shots[0].reference_image_index == 0
+    assert sb.shots[1].reference_image_index == 1
+
+
+def test_vision_qa_avoids_bottom_subject() -> None:
+    bottom_subject = SubjectBox(x=0.2, y=0.60, w=0.6, h=0.25, label="product")
+    zone = choose_caption_zone(bottom_subject)
+    assert zone in {"top", "middle"}
+
+
+def test_render_caption_overlay_changes_pixels() -> None:
+    style = load_style_pack("hormozi-punch")
+    frame = np.zeros((640, 360, 3), dtype=np.uint8)
+    words = [
+        WordTiming(word="STOP", start=0.0, end=0.5),
+        WordTiming(word="SCROLLING", start=0.5, end=1.0),
+    ]
+    phrases = group_words_into_phrases(words, words_per_line=2)
+    out = render_caption_overlay(
+        frame,
+        t_sec=0.25,
+        phrases=phrases,
+        cfg=style.captions,
+        zone="bottom",
+        badge_text="HOOK",
+        safe_zone_hud=True,
+    )
+    assert out.shape == frame.shape
+    assert int(out.sum()) > 0

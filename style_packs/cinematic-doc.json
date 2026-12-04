@@ -1,0 +1,37 @@
+{
+  "name": "Cinematic Doc",
+  "slug": "cinematic-doc",
+  "description": "Moody storytelling pace with 3.8s breathing shots, subtle crossfades, and clean pill karaoke subtitles.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 3.8,
+    "min_shot_seconds": 2.6,
+    "max_shot_seconds": 5.0,
+    "shot_durations": [3.2, 4.0, 3.6, 4.2, 3.8],
+    "transition": "crossfade"
+  },
+  "color_grade": {
+    "contrast": 1.10,
+    "saturation": 0.92,
+    "brightness": 0.98,
+    "warmth": -0.05,
+    "vignette": 0.42,
+    "accent_hex": "#38BDF8"
+  },
+  "captions": {
+    "preset": "karaoke-pill",
+    "words_per_line": 4,
+    "font_size": 56,
+    "primary_color": "#F8FAFC",
+    "active_color": "#38BDF8",
+    "bg_color": "#0F172ACC",
+    "uppercase": false,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 0.98,
+    "bgm_ducking_db": -12.0,
+    "sfx_on_cuts": false
+  }
+}

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Generated outputs & workspace artifacts
+outputs/
+work/
+tmp/
+*.mp4
+*.mov
+*.wav
+*.mp3
+!assets/demo/*.gif
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

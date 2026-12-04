@@ -1,0 +1,37 @@
+{
+  "name": "Hormozi Punch",
+  "slug": "hormozi-punch",
+  "description": "High-retention creator style with snappy 2.2s cuts, bold uppercase word-pop captions, and punchy contrast.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 2.2,
+    "min_shot_seconds": 1.4,
+    "max_shot_seconds": 3.2,
+    "shot_durations": [1.8, 2.2, 2.0, 2.4, 2.0, 2.6],
+    "transition": "zoom_punch"
+  },
+  "color_grade": {
+    "contrast": 1.12,
+    "saturation": 1.15,
+    "brightness": 1.02,
+    "warmth": 0.04,
+    "vignette": 0.28,
+    "accent_hex": "#FFD60A"
+  },
+  "captions": {
+    "preset": "hormozi-pop",
+    "words_per_line": 2,
+    "font_size": 74,
+    "primary_color": "#FFFFFF",
+    "active_color": "#FFD60A",
+    "bg_color": "#000000CC",
+    "uppercase": true,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.08,
+    "bgm_ducking_db": -14.0,
+    "sfx_on_cuts": true
+  }
+}

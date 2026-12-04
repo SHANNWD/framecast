@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "framecast"
+version = "0.1.0"
+description = "Reference-Image Video Director & Viral Style Cloner with Subject-Aware Kinetic Captions"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "ShanWD" }
+]
+keywords = [
+  "ai-video",
+  "video-generation",
+  "image-to-video",
+  "captions",
+  "reels",
+  "shorts",
+  "style-transfer",
+  "mcp",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Video",
+]
+dependencies = [
+  "pydantic>=2.7.0",
+  "pydantic-settings>=2.2.0",
+  "typer>=0.12.0",
+  "rich>=13.7.0",
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.30.0",
+  "python-multipart>=0.0.9",
+  "pillow>=10.3.0",
+  "numpy>=1.26.0",
+  "opencv-python-headless>=4.9.0",
+  "imageio-ffmpeg>=0.5.1",
+  "edge-tts>=6.1.12",
+  "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+whisper = ["faster-whisper>=1.0.3"]
+gemini = ["google-genai>=1.0.0"]
+mcp = ["mcp>=1.0.0"]
+all = [
+  "faster-whisper>=1.0.3",
+  "google-genai>=1.0.0",
+  "mcp>=1.0.0",
+]
+dev = [
+  "pytest>=8.0.0",
+  "pytest-asyncio>=0.23.0",
+  "ruff>=0.6.0",
+]
+
+[project.scripts]
+framecast = "framecast.cli:app"
+framecast-mcp = "framecast.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/framecast"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"style_packs" = "framecast/bundled_style_packs"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]

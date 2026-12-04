@@ -1,0 +1,10 @@
+services:
+  framecast:
+    build: .
+    ports:
+      - "8787:8787"
+    env_file:
+      - .env
+    volumes:
+      - ./outputs:/app/outputs
+      - ./style_packs:/app/style_packs

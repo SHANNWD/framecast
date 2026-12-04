@@ -1,0 +1,37 @@
+{
+  "name": "Neon Tech Reel",
+  "slug": "neon-tech-reel",
+  "description": "Cyber-clean AI & developer demo aesthetic with whip transitions and glowing cyan/violet kinetic captions.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 2.4,
+    "min_shot_seconds": 1.5,
+    "max_shot_seconds": 3.4,
+    "shot_durations": [1.8, 2.4, 2.2, 2.6, 2.4, 2.8],
+    "transition": "whip"
+  },
+  "color_grade": {
+    "contrast": 1.16,
+    "saturation": 1.18,
+    "brightness": 0.99,
+    "warmth": -0.08,
+    "vignette": 0.35,
+    "accent_hex": "#A855F7"
+  },
+  "captions": {
+    "preset": "neon-glow",
+    "words_per_line": 3,
+    "font_size": 64,
+    "primary_color": "#E2E8F0",
+    "active_color": "#22D3EE",
+    "bg_color": "#09090BCC",
+    "uppercase": true,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.05,
+    "bgm_ducking_db": -14.0,
+    "sfx_on_cuts": true
+  }
+}
