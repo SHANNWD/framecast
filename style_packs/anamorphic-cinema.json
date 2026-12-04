@@ -1,0 +1,37 @@
+{
+  "name": "Anamorphic Cinema",
+  "slug": "anamorphic-cinema",
+  "description": "True widescreen letterbox matte bars, moody teal-orange film grade, and refined cinema subtitles.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 3.6,
+    "min_shot_seconds": 2.4,
+    "max_shot_seconds": 4.8,
+    "shot_durations": [3.2, 3.8, 3.5, 4.0],
+    "transition": "crossfade"
+  },
+  "color_grade": {
+    "contrast": 1.14,
+    "saturation": 0.94,
+    "brightness": 0.97,
+    "warmth": 0.05,
+    "vignette": 0.45,
+    "accent_hex": "#F59E0B"
+  },
+  "captions": {
+    "preset": "cinematic-letterbox",
+    "words_per_line": 4,
+    "font_size": 50,
+    "primary_color": "#F1F5F9",
+    "active_color": "#F59E0B",
+    "bg_color": "#050508B8",
+    "uppercase": false,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 0.96,
+    "bgm_ducking_db": -12.0,
+    "sfx_on_cuts": false
+  }
+}

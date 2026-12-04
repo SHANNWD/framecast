@@ -1,0 +1,37 @@
+{
+  "name": "Indie Founder Log",
+  "slug": "indie-founder-log",
+  "description": "Build-in-public aesthetic with frosted glass captions, cool slate tones, and energetic whip transitions.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 2.2,
+    "min_shot_seconds": 1.5,
+    "max_shot_seconds": 3.0,
+    "shot_durations": [1.8, 2.2, 2.1, 2.4, 2.3],
+    "transition": "whip"
+  },
+  "color_grade": {
+    "contrast": 1.10,
+    "saturation": 1.05,
+    "brightness": 1.01,
+    "warmth": -0.03,
+    "vignette": 0.24,
+    "accent_hex": "#34D399"
+  },
+  "captions": {
+    "preset": "glass-card",
+    "words_per_line": 3,
+    "font_size": 58,
+    "primary_color": "#F8FAFC",
+    "active_color": "#34D399",
+    "bg_color": "#FFFFFF22",
+    "uppercase": false,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.07,
+    "bgm_ducking_db": -14.0,
+    "sfx_on_cuts": true
+  }
+}

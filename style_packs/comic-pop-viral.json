@@ -1,0 +1,37 @@
+{
+  "name": "Comic Pop Viral",
+  "slug": "comic-pop-viral",
+  "description": "Graphic-novel ink outlines, tilted sticker highlights, and punchy zoom cuts built for scroll-stopping hooks.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 2.0,
+    "min_shot_seconds": 1.3,
+    "max_shot_seconds": 2.8,
+    "shot_durations": [1.6, 2.1, 1.9, 2.2, 2.0],
+    "transition": "zoom_punch"
+  },
+  "color_grade": {
+    "contrast": 1.15,
+    "saturation": 1.22,
+    "brightness": 1.04,
+    "warmth": 0.04,
+    "vignette": 0.16,
+    "accent_hex": "#FDE047"
+  },
+  "captions": {
+    "preset": "comic-burst",
+    "words_per_line": 2,
+    "font_size": 70,
+    "primary_color": "#FFFFFF",
+    "active_color": "#FDE047",
+    "bg_color": "#000000DD",
+    "uppercase": true,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.08,
+    "bgm_ducking_db": -14.0,
+    "sfx_on_cuts": true
+  }
+}

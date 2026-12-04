@@ -7,11 +7,25 @@ from framecast.models import AspectRatio, list_style_packs, load_style_pack, sav
 
 def test_list_bundled_style_packs() -> None:
     packs = list_style_packs()
-    assert "hormozi-punch" in packs
-    assert "cinematic-doc" in packs
-    assert "ugc-product-fast" in packs
-    assert "neon-tech-reel" in packs
-    assert "minimal-editorial" in packs
+    assert len(packs) >= 20
+    for expected in (
+        "hormozi-punch",
+        "cinematic-doc",
+        "ugc-product-fast",
+        "neon-tech-reel",
+        "minimal-editorial",
+        "glassmorphism-saas",
+        "sunset-gradient",
+        "retro-arcade-80s",
+        "dev-terminal-mono",
+        "bicolor-streetwear",
+        "comic-pop-viral",
+        "vogue-quote-story",
+        "cyberpunk-hud",
+        "anamorphic-cinema",
+        "artisan-chalk",
+    ):
+        assert expected in packs
 
 
 def test_load_and_save_style_pack_roundtrip(tmp_path: Path) -> None:

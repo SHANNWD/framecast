@@ -32,9 +32,13 @@ class Settings(BaseSettings):
 
     # TTS settings: edge | openai | elevenlabs | silent
     framecast_tts_backend: str = "edge"
-    framecast_tts_voice: str = "en-US-AndrewNeural"
+    framecast_tts_voice: str = "andrew-creator-warm"
     elevenlabs_api_key: Optional[str] = None
     elevenlabs_voice_id: Optional[str] = None
+
+    # SFX & Openverse settings
+    framecast_sfx_backend: str = "auto"
+    openverse_access_token: Optional[str] = None
 
     # Transcription & captions
     framecast_use_whisper: bool = True

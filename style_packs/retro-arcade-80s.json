@@ -1,0 +1,37 @@
+{
+  "name": "Retro Arcade 80s",
+  "slug": "retro-arcade-80s",
+  "description": "High-energy 80s arcade graphic blocks with hard drop shadows, whip cuts, and vibrant neon-yellow highlights.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 1.9,
+    "min_shot_seconds": 1.2,
+    "max_shot_seconds": 2.8,
+    "shot_durations": [1.6, 2.0, 1.8, 2.2, 1.9],
+    "transition": "whip"
+  },
+  "color_grade": {
+    "contrast": 1.18,
+    "saturation": 1.24,
+    "brightness": 1.00,
+    "warmth": -0.04,
+    "vignette": 0.30,
+    "accent_hex": "#FACC15"
+  },
+  "captions": {
+    "preset": "retro-arcade",
+    "words_per_line": 2,
+    "font_size": 66,
+    "primary_color": "#22D3EE",
+    "active_color": "#FACC15",
+    "bg_color": "#09090BDD",
+    "uppercase": true,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.10,
+    "bgm_ducking_db": -13.0,
+    "sfx_on_cuts": true
+  }
+}

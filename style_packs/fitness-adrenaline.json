@@ -1,0 +1,37 @@
+{
+  "name": "Fitness Adrenaline",
+  "slug": "fitness-adrenaline",
+  "description": "Ultra-snappy 1.6s cuts, intense punch contrast, and bold crimson-amber impact captions.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 1.6,
+    "min_shot_seconds": 1.0,
+    "max_shot_seconds": 2.4,
+    "shot_durations": [1.3, 1.6, 1.5, 1.8, 1.6, 1.9],
+    "transition": "zoom_punch"
+  },
+  "color_grade": {
+    "contrast": 1.22,
+    "saturation": 1.18,
+    "brightness": 0.99,
+    "warmth": 0.04,
+    "vignette": 0.34,
+    "accent_hex": "#EF4444"
+  },
+  "captions": {
+    "preset": "hormozi-pop",
+    "words_per_line": 2,
+    "font_size": 76,
+    "primary_color": "#FFFFFF",
+    "active_color": "#EF4444",
+    "bg_color": "#000000DD",
+    "uppercase": true,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.14,
+    "bgm_ducking_db": -12.0,
+    "sfx_on_cuts": true
+  }
+}

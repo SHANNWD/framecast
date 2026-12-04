@@ -20,14 +20,17 @@ Most open-source AI short generators either dump generic stock footage (`MoneyPr
 
 1. **Dual-Input Workflow From the Start:**
    - **Idea + Reference Image(s):** Drop a product photo, avatar, or moodboard alongside a 1-sentence idea. Every shot preserves visual continuity with your reference image.
-   - **Style Pack or Clone Any Reference Video:** Pick a built-in viral Style Pack (`hormozi-punch`, `cinematic-doc`, `ugc-product-fast`, `neon-tech-reel`, `minimal-editorial`) **OR** upload any `.mp4` Reel/Short — FrameCast extracts its cut rhythm, transition energy, color grade, and caption aesthetic into a portable `.json` Style Pack.
-2. **Smart Subject-Aware Kinetic Captions:**
-   - Detects faces and salient product regions per shot and automatically places word-synced kinetic captions (`hormozi-pop`, `karaoke-pill`, `neon-glow`, `boxed-highlight`, `minimal-serif`) away from your subject and away from Instagram Reels UI dead zones.
+   - **20 Graphic Style Packs or Clone Any Reference Video:** Pick from **20 distinct graphic styles** (`hormozi-punch`, `glassmorphism-saas`, `sunset-gradient`, `retro-arcade-80s`, `dev-terminal-mono`, `bicolor-streetwear`, `comic-pop-viral`, `vogue-quote-story`, `cyberpunk-hud`, `anamorphic-cinema`, `artisan-chalk`, `luxury-gold-noir`, `fitness-adrenaline`, `podcast-clip-pro`, `indie-founder-log`, `tokyo-night-drift`, and more) **OR** upload any `.mp4` Reel/Short to clone its cut rhythm, color grade, and caption aesthetic into a portable `.json` Style Pack.
+2. **20 Natural Human Narration Voices + Earshot & Openverse SFX:**
+   - **20 Curated Voice Profiles:** Choose from 20 natural human-cadence narration voices across US, UK, AU, IN, CA, IE, and NZ accents (`framecast voices`), powered by Edge Neural TTS (free), OpenAI TTS, or ElevenLabs with natural pause shaping.
+   - **Earshot + Openverse API + Procedural SFX:** Automatically adds cut whooshes, pops, risers, and sub-drops via **Earshot** (local CPU SFX), **Openverse API** (CC0/commercial sound effects & auto-ducked background music), or built-in offline procedural synthesis.
+3. **Smart Subject-Aware Kinetic Captions (15 Graphic Presets):**
+   - Detects faces and salient product regions per shot and automatically places word-synced kinetic captions away from your subject and Instagram Reels UI dead zones.
    - Rendered directly via Pillow + FFmpeg (no broken `libass` fontconfig issues on Windows/macOS).
-3. **Zero-GPU Local Mode + Pluggable I2V Backends:**
+4. **Zero-GPU Local Mode + Pluggable I2V Backends:**
    - Works out-of-the-box on any laptop (`local_motion` 2.5D camera engine + free `edge-tts` + bundled FFmpeg).
    - Ready to plug into **Gemini Veo (`gemini_veo`)**, **Fal.ai Wan/Kling (`fal`)**, or local **ComfyUI (`comfyui`)**, plus **Claude / Gemini / OpenAI / Ollama** for script direction and **`faster-whisper`** for millisecond word alignment.
-4. **3 Ways to Run:** Interactive **Web Studio** (`framecast studio`), **CLI** (`framecast create`), and **MCP Server** (`framecast mcp`) for Claude Code, Cursor, and Antigravity.
+5. **3 Ways to Run:** Interactive **Web Studio** (`framecast studio`), **CLI** (`framecast create`), and **MCP Server** (`framecast mcp`) for Claude Code, Cursor, and Antigravity.
 
 ---
 
@@ -66,13 +69,20 @@ Open **http://127.0.0.1:8787** to:
 ## CLI Usage
 
 ```bash
-# List built-in Style Packs
+# List all 20 graphic Style Packs and 20 natural narration voices
 framecast styles
+framecast voices
 
-# Generate a Reel from an idea + reference image + preset style
+# Search commercial-safe SFX or music via Openverse API
+framecast sfx-search "cinematic whoosh" --category sound_effect
+
+# Generate a Reel with a sample image, graphic style, natural voice, and Earshot/Openverse SFX + BGM
 framecast create "Launch Reel for a matte-black smart espresso maker" \
-  --ref-image ./espresso.png \
-  --style ugc-product-fast \
+  --ref-image ./samples/espresso_sample.jpg \
+  --style glassmorphism-saas \
+  --voice andrew-creator-warm \
+  --sfx auto \
+  --auto-bgm \
   --out ./espresso_reel.mp4
 
 # Clone the pacing, color grade & caption feel from ANY reference video

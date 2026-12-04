@@ -1,11 +1,9 @@
-"""Voiceover synthesis, sound design, and word-level caption alignment."""
+"""Voiceover synthesis, Earshot/Openverse sound design, and word-level caption alignment."""
 
 from __future__ import annotations
 
 import asyncio
-import math
 import re
-import struct
 import wave
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -15,17 +13,30 @@ import httpx
 from framecast.config import Settings, get_settings
 from framecast.ffmpeg_utils import run_ffmpeg
 from framecast.models import Shot, WordTiming
+from framecast.sfx import fetch_openverse_asset, resolve_cut_sfx
+from framecast.voices import humanize_narration_text, resolve_narration_voice
 
 
-def _rate_str(speed: float) -> str:
-    pct = int(round((speed - 1.0) * 100))
-    return f"{pct:+d}%"
+def _combine_rate(speed: float, delta: str) -> str:
+    base_pct = round((speed - 1.0) * 100)
+    try:
+        extra = int(delta.replace("%", "").replace("+", ""))
+    except ValueError:
+        extra = 0
+    total = max(-40, min(60, base_pct + extra))
+    return f"{total:+d}%"
 
 
-async def _edge_tts_to_file(text: str, voice: str, speed: float, out_path: Path) -> None:
+async def _edge_tts_to_file(
+    text: str,
+    voice: str,
+    rate: str,
+    pitch: str,
+    out_path: Path,
+) -> None:
     import edge_tts
 
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate=_rate_str(speed))
+    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
     await communicate.save(str(out_path))
 
 
@@ -44,26 +55,31 @@ def synthesize_shot_voiceover(
     text: str,
     out_path: Path,
     backend: str = "edge",
-    voice: str = "en-US-AndrewNeural",
+    voice: str = "andrew-creator-warm",
     speed: float = 1.05,
     fallback_duration: float = 2.4,
     settings: Optional[Settings] = None,
 ) -> Path:
-    """Synthesize spoken audio for a shot, falling back cleanly if offline/silent."""
+    """Synthesize natural human-cadence spoken audio for a shot."""
     cfg = settings or get_settings()
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    clean_text = text.strip()
+    clean_text = humanize_narration_text(text)
     if not clean_text or backend == "silent":
-        wav_path = out_path.with_suffix(".wav")
-        return _write_silent_wav(wav_path, fallback_duration)
+        return _write_silent_wav(out_path.with_suffix(".wav"), fallback_duration)
+
+    profile = resolve_narration_voice(voice)
 
     try:
         if backend == "elevenlabs" and cfg.elevenlabs_api_key:
-            vid = cfg.elevenlabs_voice_id or "21m00Tcm4TlvDq8ikWAM"
+            vid = cfg.elevenlabs_voice_id or profile.elevenlabs_voice_id
             resp = httpx.post(
                 f"https://api.elevenlabs.io/v1/text-to-speech/{vid}",
                 headers={"xi-api-key": cfg.elevenlabs_api_key},
-                json={"text": clean_text, "model_id": "eleven_multilingual_v2"},
+                json={
+                    "text": clean_text,
+                    "model_id": "eleven_multilingual_v2",
+                    "voice_settings": {"stability": 0.45, "similarity_boost": 0.80, "style": 0.35},
+                },
                 timeout=30.0,
             )
             resp.raise_for_status()
@@ -75,7 +91,11 @@ def synthesize_shot_voiceover(
             resp = httpx.post(
                 "https://api.openai.com/v1/audio/speech",
                 headers={"Authorization": f"Bearer {cfg.openai_api_key}"},
-                json={"model": "gpt-4o-mini-tts", "voice": "alloy", "input": clean_text},
+                json={
+                    "model": "gpt-4o-mini-tts",
+                    "voice": profile.openai_voice,
+                    "input": clean_text,
+                },
                 timeout=30.0,
             )
             resp.raise_for_status()
@@ -85,14 +105,22 @@ def synthesize_shot_voiceover(
 
         if backend == "edge":
             mp3_path = out_path.with_suffix(".mp3")
-            asyncio.run(_edge_tts_to_file(clean_text, voice, speed, mp3_path))
+            rate = _combine_rate(speed, profile.rate_delta)
+            asyncio.run(
+                _edge_tts_to_file(
+                    clean_text,
+                    profile.edge_voice,
+                    rate,
+                    profile.pitch,
+                    mp3_path,
+                )
+            )
             if mp3_path.exists() and mp3_path.stat().st_size > 0:
                 return mp3_path
     except Exception:
         pass
 
-    wav_path = out_path.with_suffix(".wav")
-    return _write_silent_wav(wav_path, fallback_duration)
+    return _write_silent_wav(out_path.with_suffix(".wav"), fallback_duration)
 
 
 def get_audio_duration(audio_path: Path) -> float:
@@ -166,40 +194,27 @@ def align_words_for_audio(
     return _proportional_word_timings(fallback_text, start_offset, duration)
 
 
-def generate_cut_sfx_wav(out_path: Path, duration: float = 0.16, sample_rate: int = 24000) -> Path:
-    """Synthesize a crisp subtle sub-whoosh transition sound effect."""
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    n_frames = int(duration * sample_rate)
-    samples = bytearray()
-    for i in range(n_frames):
-        t = i / sample_rate
-        env = math.sin(math.pi * (i / max(1, n_frames - 1))) ** 1.6
-        freq = 160.0 + 340.0 * (i / max(1, n_frames - 1))
-        val = int(max(-1.0, min(1.0, math.sin(2.0 * math.pi * freq * t) * env * 0.22)) * 32767)
-        samples.extend(struct.pack("<h", val))
-    with wave.open(str(out_path), "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(sample_rate)
-        wf.writeframes(bytes(samples))
-    return out_path
-
-
 def build_narration_and_timings(
     shots: List[Shot],
     work_dir: Path,
     tts_backend: str = "edge",
-    tts_voice: str = "en-US-AndrewNeural",
+    tts_voice: str = "andrew-creator-warm",
     tts_speed: float = 1.05,
     sfx_on_cuts: bool = True,
+    sfx_backend: str = "auto",
+    auto_bgm: bool = False,
+    bgm_query: str = "ambient chill electronic beat",
     bgm_path: Optional[Path] = None,
     bgm_ducking_db: float = -14.0,
     use_whisper: bool = True,
     whisper_model: str = "base",
+    settings: Optional[Settings] = None,
 ) -> Tuple[Path, List[WordTiming]]:
-    """Synthesize per-shot voiceovers, sync shot durations, mix SFX/BGM, and align words."""
+    """Synthesize per-shot voiceovers, mix Earshot/Openverse SFX + BGM, and align words."""
+    cfg = settings or get_settings()
     audio_dir = work_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
+    sfx_cache = cfg.framecast_output_dir / "_sfx_cache"
 
     aligned_wavs: List[Path] = []
     all_words: List[WordTiming] = []
@@ -213,9 +228,9 @@ def build_narration_and_timings(
             voice=tts_voice,
             speed=tts_speed,
             fallback_duration=shot.duration_seconds,
+            settings=cfg,
         )
         spoken_dur = get_audio_duration(raw_audio)
-        # Keep shot at least as long as the spoken audio (+ small breath) so nothing clips
         final_dur = round(max(shot.duration_seconds, spoken_dur + 0.18), 2)
         shot.duration_seconds = final_dur
 
@@ -251,21 +266,30 @@ def build_narration_and_timings(
 
     current_mix = voice_mix
 
-    # Mix subtle cut SFX at shot boundaries
-    if sfx_on_cuts and len(shots) > 1:
-        sfx_wav = generate_cut_sfx_wav(audio_dir / "cut_whoosh.wav")
+    # Mix Earshot / Openverse / Procedural SFX at shot boundaries
+    if sfx_on_cuts and sfx_backend != "none" and len(shots) > 1:
+        sfx_kinds = [("whoosh transition", "whoosh"), ("ui pop click", "pop"), ("cinematic sub drop", "sub_drop")]
         cut_offsets_ms: List[int] = []
         acc = 0.0
         for s in shots[:-1]:
             acc += s.duration_seconds
-            cut_offsets_ms.append(max(0, int((acc - 0.08) * 1000)))
+            cut_offsets_ms.append(max(0, int((acc - 0.10) * 1000)))
 
         inputs = ["-i", str(current_mix)]
         filter_parts: List[str] = []
         mix_labels = ["[0:a]"]
         for idx, offset in enumerate(cut_offsets_ms, start=1):
-            inputs.extend(["-i", str(sfx_wav)])
-            filter_parts.append(f"[{idx}:a]adelay={offset}|{offset}[sfx{idx}]")
+            prompt, kind = sfx_kinds[(idx - 1) % len(sfx_kinds)]
+            sfx_file, _ = resolve_cut_sfx(
+                prompt=prompt,
+                kind=kind,
+                out_path=audio_dir / f"sfx_{idx}.wav",
+                cache_dir=sfx_cache,
+                sfx_backend=sfx_backend,
+                openverse_token=cfg.openverse_access_token,
+            )
+            inputs.extend(["-i", str(sfx_file)])
+            filter_parts.append(f"[{idx}:a]volume=0.55,adelay={offset}|{offset}[sfx{idx}]")
             mix_labels.append(f"[sfx{idx}]")
 
         sfx_mixed = audio_dir / "voice_sfx.wav"
@@ -276,14 +300,24 @@ def build_narration_and_timings(
         run_ffmpeg([*inputs, "-filter_complex", filter_complex, "-map", "[out]", str(sfx_mixed)])
         current_mix = sfx_mixed
 
-    # Mix optional background music ducked under voiceover
-    if bgm_path and bgm_path.is_file():
+    # Resolve optional BGM (user-provided or Openverse API auto-BGM)
+    resolved_bgm = bgm_path if (bgm_path and bgm_path.is_file()) else None
+    if resolved_bgm is None and auto_bgm:
+        resolved_bgm, _ = fetch_openverse_asset(
+            query=bgm_query,
+            cache_dir=sfx_cache,
+            category="music",
+            max_duration_sec=timeline_cursor + 2.0,
+            token=cfg.openverse_access_token,
+        )
+
+    if resolved_bgm is not None and resolved_bgm.is_file():
         bgm_mixed = audio_dir / "final_audio.wav"
         gain = 10 ** (bgm_ducking_db / 20.0)
         run_ffmpeg([
             "-i", str(current_mix),
             "-stream_loop", "-1",
-            "-i", str(bgm_path),
+            "-i", str(resolved_bgm),
             "-filter_complex",
             f"[1:a]volume={gain:.4f},atrim=0:{timeline_cursor:.3f}[bgm];"
             f"[0:a][bgm]amix=inputs=2:duration=first:normalize=0[out]",

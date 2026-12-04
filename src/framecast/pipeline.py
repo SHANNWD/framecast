@@ -128,7 +128,7 @@ def run_pipeline(
         settings=cfg,
     )
 
-    notify("Synthesizing voiceover & word timings...", 45)
+    notify("Synthesizing voiceover, SFX & word timings...", 45)
     bgm = Path(request.bgm_path) if request.bgm_path else None
     audio_path, word_timings = build_narration_and_timings(
         shots=storyboard.shots,
@@ -137,10 +137,13 @@ def run_pipeline(
         tts_voice=request.tts_voice,
         tts_speed=style.audio.tts_speed,
         sfx_on_cuts=style.audio.sfx_on_cuts,
+        sfx_backend=request.sfx_backend,
+        auto_bgm=request.auto_bgm,
         bgm_path=bgm,
         bgm_ducking_db=style.audio.bgm_ducking_db,
         use_whisper=cfg.framecast_use_whisper,
         whisper_model=cfg.framecast_whisper_model,
+        settings=cfg,
     )
 
     total_shots = max(1, len(storyboard.shots))

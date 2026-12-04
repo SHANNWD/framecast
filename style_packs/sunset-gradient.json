@@ -1,0 +1,37 @@
+{
+  "name": "Sunset Gradient",
+  "slug": "sunset-gradient",
+  "description": "Warm golden-hour color grade with vibrant gradient-wave active word highlights and punchy 2.1s cuts.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 2.1,
+    "min_shot_seconds": 1.4,
+    "max_shot_seconds": 3.0,
+    "shot_durations": [1.8, 2.2, 2.0, 2.4, 2.1],
+    "transition": "zoom_punch"
+  },
+  "color_grade": {
+    "contrast": 1.10,
+    "saturation": 1.18,
+    "brightness": 1.03,
+    "warmth": 0.10,
+    "vignette": 0.18,
+    "accent_hex": "#FB7185"
+  },
+  "captions": {
+    "preset": "gradient-wave",
+    "words_per_line": 3,
+    "font_size": 62,
+    "primary_color": "#FFFFFF",
+    "active_color": "#FB7185",
+    "bg_color": "#0F172ACC",
+    "uppercase": false,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.06,
+    "bgm_ducking_db": -14.0,
+    "sfx_on_cuts": true
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "Podcast Clip Pro",
+  "slug": "podcast-clip-pro",
+  "description": "Warm studio lighting with clean 3-word karaoke pill captions tuned for spoken interviews and insights.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 3.0,
+    "min_shot_seconds": 2.0,
+    "max_shot_seconds": 4.2,
+    "shot_durations": [2.6, 3.2, 2.9, 3.3],
+    "transition": "cut"
+  },
+  "color_grade": {
+    "contrast": 1.08,
+    "saturation": 1.06,
+    "brightness": 1.02,
+    "warmth": 0.05,
+    "vignette": 0.20,
+    "accent_hex": "#F59E0B"
+  },
+  "captions": {
+    "preset": "karaoke-pill",
+    "words_per_line": 3,
+    "font_size": 60,
+    "primary_color": "#FFFFFF",
+    "active_color": "#F59E0B",
+    "bg_color": "#18181BDD",
+    "uppercase": false,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.02,
+    "bgm_ducking_db": -16.0,
+    "sfx_on_cuts": false
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "Cyberpunk HUD",
+  "slug": "cyberpunk-hud",
+  "description": "Sci-fi telemetry corner brackets, cool teal-violet color grade, and whip transitions for AI & hardware.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 2.3,
+    "min_shot_seconds": 1.5,
+    "max_shot_seconds": 3.2,
+    "shot_durations": [1.9, 2.4, 2.2, 2.6, 2.3],
+    "transition": "whip"
+  },
+  "color_grade": {
+    "contrast": 1.16,
+    "saturation": 1.15,
+    "brightness": 0.98,
+    "warmth": -0.10,
+    "vignette": 0.36,
+    "accent_hex": "#06B6D4"
+  },
+  "captions": {
+    "preset": "cyber-hud",
+    "words_per_line": 3,
+    "font_size": 56,
+    "primary_color": "#E0F2FE",
+    "active_color": "#06B6D4",
+    "bg_color": "#080E1ACC",
+    "uppercase": true,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.05,
+    "bgm_ducking_db": -14.0,
+    "sfx_on_cuts": true
+  }
+}

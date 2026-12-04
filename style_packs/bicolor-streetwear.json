@@ -1,0 +1,37 @@
+{
+  "name": "Bicolor Streetwear",
+  "slug": "bicolor-streetwear",
+  "description": "Bold two-tone alternating street-fashion blocks with fast snap cuts and high-contrast color.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 1.8,
+    "min_shot_seconds": 1.2,
+    "max_shot_seconds": 2.6,
+    "shot_durations": [1.5, 1.9, 1.7, 2.0, 1.8],
+    "transition": "cut"
+  },
+  "color_grade": {
+    "contrast": 1.16,
+    "saturation": 1.08,
+    "brightness": 1.01,
+    "warmth": 0.02,
+    "vignette": 0.24,
+    "accent_hex": "#F97316"
+  },
+  "captions": {
+    "preset": "split-bicolor",
+    "words_per_line": 2,
+    "font_size": 68,
+    "primary_color": "#FFFFFF",
+    "active_color": "#F97316",
+    "bg_color": "#111827EE",
+    "uppercase": true,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.12,
+    "bgm_ducking_db": -13.0,
+    "sfx_on_cuts": true
+  }
+}

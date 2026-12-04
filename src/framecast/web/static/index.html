@@ -37,9 +37,9 @@
       </div>
       <div id="imgPreviewList" class="thumb-grid"></div>
 
-      <h2 class="mt-lg">2. Style Source <span class="muted">(Preset or Clone Video)</span></h2>
+      <h2 class="mt-lg">2. Graphic Style <span class="muted">(20 Styles or Clone Video)</span></h2>
       <div class="tabs">
-        <button type="button" class="tab active" data-tab="preset">Viral Style Pack</button>
+        <button type="button" class="tab active" data-tab="preset">20 Graphic Styles</button>
         <button type="button" class="tab" data-tab="clone">Clone Reference Video</button>
       </div>
 
@@ -56,14 +56,29 @@
         <div id="clonedSummary" class="cloned-card hidden"></div>
       </div>
 
-      <h2 class="mt-lg">3. Engine &amp; Render Options</h2>
+      <h2 class="mt-lg">3. Narration (20 Voices), SFX &amp; Engine</h2>
       <div class="grid-2">
         <div>
-          <label class="field-label" for="aspectRatio">Aspect Ratio</label>
-          <select id="aspectRatio">
-            <option value="9:16" selected>9:16 (Reels / Shorts)</option>
-            <option value="16:9">16:9 (YouTube)</option>
-            <option value="1:1">1:1 (Square)</option>
+          <label class="field-label" for="ttsVoice">Human Narration Voice (20)</label>
+          <select id="ttsVoice"></select>
+        </div>
+        <div>
+          <label class="field-label" for="ttsBackend">Voice Provider</label>
+          <select id="ttsBackend">
+            <option value="edge" selected>Edge Neural (Free)</option>
+            <option value="openai">OpenAI TTS</option>
+            <option value="elevenlabs">ElevenLabs</option>
+            <option value="silent">Silent / Music Only</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="sfxBackend">SFX Engine (Earshot / Openverse)</label>
+          <select id="sfxBackend">
+            <option value="auto" selected>Auto (Earshot → Openverse → Synth)</option>
+            <option value="earshot">Earshot Local SFX</option>
+            <option value="openverse">Openverse CC API</option>
+            <option value="procedural">Procedural Offline Synth</option>
+            <option value="none">No Cut SFX</option>
           </select>
         </div>
         <div>
@@ -76,12 +91,11 @@
           </select>
         </div>
         <div>
-          <label class="field-label" for="ttsBackend">Voiceover</label>
-          <select id="ttsBackend">
-            <option value="edge" selected>Edge TTS (Free)</option>
-            <option value="openai">OpenAI TTS</option>
-            <option value="elevenlabs">ElevenLabs</option>
-            <option value="silent">Silent / Music Only</option>
+          <label class="field-label" for="aspectRatio">Aspect Ratio</label>
+          <select id="aspectRatio">
+            <option value="9:16" selected>9:16 (Reels / Shorts)</option>
+            <option value="16:9">16:9 (YouTube)</option>
+            <option value="1:1">1:1 (Square)</option>
           </select>
         </div>
         <div>
@@ -89,6 +103,10 @@
           <input type="number" id="targetDuration" min="5" max="60" placeholder="Auto from style" />
         </div>
       </div>
+      <label class="toggle mt-sm">
+        <input type="checkbox" id="autoBgm" />
+        <span>Auto-fetch commercial-safe BGM via Openverse API</span>
+      </label>
 
       <button type="button" id="generateBtn" class="btn-primary">Direct &amp; Render Video</button>
 

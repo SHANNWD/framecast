@@ -13,7 +13,9 @@ from rich.table import Table
 from framecast.config import get_settings
 from framecast.models import AspectRatio, ProjectRequest, list_style_packs, save_style_pack
 from framecast.pipeline import run_pipeline
+from framecast.sfx import search_openverse_audio
 from framecast.style_extractor import extract_style_from_video
+from framecast.voices import list_narration_voices
 
 app = typer.Typer(
     name="framecast",
@@ -46,6 +48,45 @@ def list_styles() -> None:
     console.print(table)
 
 
+@app.command("voices")
+def list_voices() -> None:
+    """List all 20 curated natural human narration voice profiles."""
+    table = Table(title="FrameCast Natural Narration Voices (20 Profiles)")
+    table.add_column("ID", style="cyan", no_wrap=True)
+    table.add_column("Name", style="bold")
+    table.add_column("Accent", justify="center")
+    table.add_column("Tone", style="yellow")
+    table.add_column("Recommended For")
+
+    for v in list_narration_voices():
+        table.add_row(v.id, v.name, v.accent, v.tone, v.recommended_for)
+    console.print(table)
+
+
+@app.command("sfx-search")
+def sfx_search(
+    query: str = typer.Argument(..., help="Keywords to search on Openverse Audio API."),
+    category: str = typer.Option("sound_effect", "--category", "-c", help="sound_effect | music"),
+    limit: int = typer.Option(8, "--limit", "-n", help="Max results."),
+) -> None:
+    """Search commercial-safe sound effects & music via the Openverse API."""
+    cfg = get_settings()
+    items = search_openverse_audio(
+        query=query,
+        category=category,
+        limit=limit,
+        token=cfg.openverse_access_token,
+    )
+    table = Table(title=f"Openverse Audio Results: '{query}'")
+    table.add_column("Title", style="bold")
+    table.add_column("Creator")
+    table.add_column("License", style="green")
+    table.add_column("Source", style="cyan")
+    for item in items:
+        table.add_row(item["title"], item["creator"], item["license"], item["source"])
+    console.print(table)
+
+
 @app.command("extract-style")
 def extract_style(
     video: Path = typer.Argument(..., exists=True, help="Reference video (.mp4/.mov) to clone."),
@@ -75,8 +116,10 @@ def create_video(
     aspect: Optional[AspectRatio] = typer.Option(None, "--aspect", "-a", help="Override aspect ratio (9:16, 16:9, 1:1)."),
     backend: str = typer.Option("local_motion", "--backend", "-b", help="Visual backend: local_motion | gemini_veo | fal | comfyui."),
     tts: str = typer.Option("edge", "--tts", help="TTS backend: edge | openai | elevenlabs | silent."),
-    voice: str = typer.Option("en-US-AndrewNeural", "--voice", help="TTS voice ID."),
-    bgm: Optional[Path] = typer.Option(None, "--bgm", help="Optional background music track."),
+    voice: str = typer.Option("andrew-creator-warm", "--voice", help="Narration voice profile ID or Edge voice name."),
+    sfx: str = typer.Option("auto", "--sfx", help="SFX backend: auto (earshot->openverse->procedural) | earshot | openverse | procedural | none."),
+    auto_bgm: bool = typer.Option(False, "--auto-bgm", help="Auto-fetch matching CC background music via Openverse API."),
+    bgm: Optional[Path] = typer.Option(None, "--bgm", help="Optional custom background music track."),
     safe_zone_hud: bool = typer.Option(False, "--safe-zone-hud", help="Burn Reels UI safe-zone preview overlay."),
     hd: bool = typer.Option(False, "--hd", help="Render full 1080p HD instead of fast 720p."),
 ) -> None:
@@ -91,6 +134,8 @@ def create_video(
         visual_backend=backend,
         tts_backend=tts,
         tts_voice=voice,
+        sfx_backend=sfx,
+        auto_bgm=auto_bgm,
         bgm_path=str(bgm) if bgm else None,
         safe_zone_hud=safe_zone_hud,
         hd=hd,

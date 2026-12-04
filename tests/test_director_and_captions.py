@@ -5,8 +5,10 @@ import numpy as np
 from framecast.captions import group_words_into_phrases, render_caption_overlay
 from framecast.config import Settings
 from framecast.director import generate_storyboard
-from framecast.models import SubjectBox, WordTiming, load_style_pack
+from framecast.models import CaptionConfig, SubjectBox, WordTiming, load_style_pack
+from framecast.sfx import synthesize_procedural_sfx
 from framecast.vision_qa import choose_caption_zone
+from framecast.voices import humanize_narration_text, list_narration_voices, resolve_narration_voice
 
 
 def test_director_offline_storyboard_with_refs() -> None:
@@ -51,3 +53,47 @@ def test_render_caption_overlay_changes_pixels() -> None:
     )
     assert out.shape == frame.shape
     assert int(out.sum()) > 0
+
+
+def test_all_15_graphic_caption_presets_render() -> None:
+    frame = np.zeros((320, 180, 3), dtype=np.uint8)
+    words = [
+        WordTiming(word="FAST", start=0.0, end=0.4),
+        WordTiming(word="BUILD", start=0.4, end=0.8),
+    ]
+    phrases = group_words_into_phrases(words, words_per_line=2)
+    presets = [
+        "hormozi-pop",
+        "karaoke-pill",
+        "neon-glow",
+        "minimal-serif",
+        "boxed-highlight",
+        "glass-card",
+        "gradient-wave",
+        "retro-arcade",
+        "typewriter-mono",
+        "split-bicolor",
+        "comic-burst",
+        "editorial-quote",
+        "cyber-hud",
+        "cinematic-letterbox",
+        "chalk-sketch",
+    ]
+    for preset in presets:
+        cfg = CaptionConfig(preset=preset)  # type: ignore[arg-type]
+        out = render_caption_overlay(frame, t_sec=0.2, phrases=phrases, cfg=cfg)
+        assert out.shape == frame.shape
+        assert int(out.sum()) > 0
+
+
+def test_20_narration_voices_and_sfx(tmp_path) -> None:
+    voices = list_narration_voices()
+    assert len(voices) == 20
+    assert len({v.id for v in voices}) == 20
+    resolved = resolve_narration_voice("ava-natural-storyteller")
+    assert resolved.edge_voice == "en-US-AvaMultilingualNeural"
+    assert "..." in humanize_narration_text("Stop scrolling — watch this")
+
+    for kind in ("whoosh", "pop", "sub_drop", "riser", "shutter"):
+        wav = synthesize_procedural_sfx(kind, tmp_path / f"{kind}.wav")
+        assert wav.is_file() and wav.stat().st_size > 1000

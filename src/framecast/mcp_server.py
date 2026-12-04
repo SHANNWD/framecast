@@ -10,7 +10,9 @@ from framecast.config import get_settings
 from framecast.director import generate_storyboard
 from framecast.models import AspectRatio, ProjectRequest, list_style_packs, save_style_pack
 from framecast.pipeline import run_pipeline
+from framecast.sfx import search_openverse_audio
 from framecast.style_extractor import extract_style_from_video
+from framecast.voices import list_narration_voices
 
 
 def main() -> None:
@@ -26,10 +28,29 @@ def main() -> None:
 
     @mcp.tool()
     def get_style_packs() -> str:
-        """List all available FrameCast StylePacks as JSON."""
+        """List all 20 available FrameCast graphic StylePacks as JSON."""
         cfg = get_settings()
         packs = list_style_packs(cfg.framecast_style_packs_dir)
         return json.dumps({k: v.model_dump(mode="json") for k, v in packs.items()}, indent=2)
+
+    @mcp.tool()
+    def get_narration_voices() -> str:
+        """List all 20 curated natural human narration voice profiles."""
+        return json.dumps([v.model_dump(mode="json") for v in list_narration_voices()], indent=2)
+
+    @mcp.tool()
+    def search_openverse_sfx(query: str, category: str = "sound_effect", limit: int = 5) -> str:
+        """Search openly licensed SFX or music tracks via the Openverse API."""
+        cfg = get_settings()
+        return json.dumps(
+            search_openverse_audio(
+                query=query,
+                category=category,
+                limit=limit,
+                token=cfg.openverse_access_token,
+            ),
+            indent=2,
+        )
 
     @mcp.tool()
     def clone_style_from_video(video_path: str, output_json: str, name: Optional[str] = None) -> str:
@@ -68,6 +89,9 @@ def main() -> None:
         aspect_ratio: str = "9:16",
         visual_backend: str = "local_motion",
         tts_backend: str = "edge",
+        tts_voice: str = "andrew-creator-warm",
+        sfx_backend: str = "auto",
+        auto_bgm: bool = False,
         output_path: Optional[str] = None,
     ) -> str:
         """Render a complete captioned video from an idea, reference image(s), and style or reference video."""
@@ -79,6 +103,9 @@ def main() -> None:
             aspect_ratio=AspectRatio(aspect_ratio),
             visual_backend=visual_backend,
             tts_backend=tts_backend,
+            tts_voice=tts_voice,
+            sfx_backend=sfx_backend,
+            auto_bgm=auto_bgm,
         )
         res = run_pipeline(req, output_path=Path(output_path) if output_path else None)
         return json.dumps(

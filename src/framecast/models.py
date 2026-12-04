@@ -56,6 +56,16 @@ class CaptionConfig(BaseModel):
         "neon-glow",
         "minimal-serif",
         "boxed-highlight",
+        "glass-card",
+        "gradient-wave",
+        "retro-arcade",
+        "typewriter-mono",
+        "split-bicolor",
+        "comic-burst",
+        "editorial-quote",
+        "cyber-hud",
+        "cinematic-letterbox",
+        "chalk-sketch",
     ] = "hormozi-pop"
     words_per_line: int = Field(default=3, ge=1, le=8)
     font_size: int = Field(default=64, ge=24, le=140)
@@ -146,7 +156,9 @@ class ProjectRequest(BaseModel):
     target_duration: Optional[float] = Field(default=None, ge=5.0, le=90.0)
     visual_backend: str = "local_motion"
     tts_backend: str = "edge"
-    tts_voice: str = "en-US-AndrewNeural"
+    tts_voice: str = "andrew-creator-warm"
+    sfx_backend: str = "auto"
+    auto_bgm: bool = False
     bgm_path: Optional[str] = None
     safe_zone_hud: bool = False
     hd: bool = False

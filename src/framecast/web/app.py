@@ -25,7 +25,9 @@ from framecast.models import (
     list_style_packs,
 )
 from framecast.pipeline import generate_shot_asset, run_pipeline
+from framecast.sfx import search_openverse_audio
 from framecast.style_extractor import extract_style_from_video
+from framecast.voices import list_narration_voices
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -55,6 +57,24 @@ def api_styles() -> Dict[str, Any]:
     return {"styles": [p.model_dump(mode="json") for p in packs.values()]}
 
 
+@app.get("/api/voices")
+def api_voices() -> Dict[str, Any]:
+    return {"voices": [v.model_dump(mode="json") for v in list_narration_voices()]}
+
+
+@app.get("/api/sfx/search")
+def api_sfx_search(q: str, category: str = "sound_effect", limit: int = 8) -> Dict[str, Any]:
+    cfg = get_settings()
+    return {
+        "results": search_openverse_audio(
+            query=q,
+            category=category,
+            limit=limit,
+            token=cfg.openverse_access_token,
+        )
+    }
+
+
 @app.post("/api/extract-style")
 async def api_extract_style(
     reference_video: UploadFile = File(...),
@@ -78,7 +98,9 @@ async def api_create_job(
     aspect_ratio: str = Form("9:16"),
     visual_backend: str = Form("local_motion"),
     tts_backend: str = Form("edge"),
-    tts_voice: str = Form("en-US-AndrewNeural"),
+    tts_voice: str = Form("andrew-creator-warm"),
+    sfx_backend: str = Form("auto"),
+    auto_bgm: bool = Form(False),
     target_duration: Optional[float] = Form(None),
     hd: bool = Form(False),
     reference_images: List[UploadFile] = File(default=[]),
@@ -116,6 +138,8 @@ async def api_create_job(
         visual_backend=visual_backend,
         tts_backend=tts_backend,
         tts_voice=tts_voice,
+        sfx_backend=sfx_backend,
+        auto_bgm=auto_bgm,
         hd=hd,
     )
 
@@ -201,7 +225,9 @@ def api_update_shot(job_id: str, shot_index: int, payload: ShotUpdatePayload) ->
     req_dict = JOBS.get(job_id, {}).get("request", {})
     visual_backend = req_dict.get("visual_backend", "local_motion")
     tts_backend = req_dict.get("tts_backend", "edge")
-    tts_voice = req_dict.get("tts_voice", "en-US-AndrewNeural")
+    tts_voice = req_dict.get("tts_voice", "andrew-creator-warm")
+    sfx_backend = req_dict.get("sfx_backend", "auto")
+    auto_bgm = bool(req_dict.get("auto_bgm", False))
     hd = bool(req_dict.get("hd", False))
 
     if payload.regenerate_clip or not shot.clip_path:
@@ -223,8 +249,11 @@ def api_update_shot(job_id: str, shot_index: int, payload: ShotUpdatePayload) ->
         tts_voice=tts_voice,
         tts_speed=style.audio.tts_speed,
         sfx_on_cuts=style.audio.sfx_on_cuts,
+        sfx_backend=sfx_backend,
+        auto_bgm=auto_bgm,
         use_whisper=cfg.framecast_use_whisper,
         whisper_model=cfg.framecast_whisper_model,
+        settings=cfg,
     )
     sb_path.write_text(json.dumps(storyboard.model_dump(mode="json"), indent=2), encoding="utf-8")
 

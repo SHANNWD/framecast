@@ -1,5 +1,6 @@
 const state = {
   styles: [],
+  voices: [],
   refImages: [],
   refVideo: null,
   styleMode: "preset",
@@ -21,6 +22,20 @@ async function loadStyles() {
     select.appendChild(opt);
   }
   updateStyleDesc();
+}
+
+async function loadVoices() {
+  const res = await fetch("/api/voices");
+  const data = await res.json();
+  state.voices = data.voices || [];
+  const select = $("ttsVoice");
+  select.innerHTML = "";
+  for (const v of state.voices) {
+    const opt = document.createElement("option");
+    opt.value = v.id;
+    opt.textContent = `${v.name} · ${v.tone}`;
+    select.appendChild(opt);
+  }
 }
 
 function updateStyleDesc() {
@@ -174,6 +189,9 @@ $("generateBtn").addEventListener("click", async () => {
   fd.append("aspect_ratio", $("aspectRatio").value);
   fd.append("visual_backend", $("visualBackend").value);
   fd.append("tts_backend", $("ttsBackend").value);
+  fd.append("tts_voice", $("ttsVoice").value);
+  fd.append("sfx_backend", $("sfxBackend").value);
+  fd.append("auto_bgm", $("autoBgm").checked ? "true" : "false");
   const dur = $("targetDuration").value.trim();
   if (dur) fd.append("target_duration", dur);
   state.refImages.forEach((img) => fd.append("reference_images", img));
@@ -213,3 +231,4 @@ $("generateBtn").addEventListener("click", async () => {
 });
 
 loadStyles();
+loadVoices();

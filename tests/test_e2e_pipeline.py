@@ -48,6 +48,7 @@ def test_e2e_dual_input_pipeline(tmp_path: Path) -> None:
         target_duration=5.5,
         visual_backend="local_motion",
         tts_backend="silent",
+        sfx_backend="procedural",
         hd=False,
     )
     result = run_pipeline(req, job_id="testjob", settings=cfg)
@@ -66,4 +67,8 @@ def test_web_studio_routes() -> None:
 
     r_styles = client.get("/api/styles")
     assert r_styles.status_code == 200
-    assert len(r_styles.json()["styles"]) >= 5
+    assert len(r_styles.json()["styles"]) >= 20
+
+    r_voices = client.get("/api/voices")
+    assert r_voices.status_code == 200
+    assert len(r_voices.json()["voices"]) == 20

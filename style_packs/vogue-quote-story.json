@@ -1,0 +1,37 @@
+{
+  "name": "Vogue Quote Story",
+  "slug": "vogue-quote-story",
+  "description": "Magazine editorial serif quote bars with vertical accent rule and unhurried luxury crossfades.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 3.4,
+    "min_shot_seconds": 2.5,
+    "max_shot_seconds": 4.5,
+    "shot_durations": [3.0, 3.6, 3.2, 3.8],
+    "transition": "crossfade"
+  },
+  "color_grade": {
+    "contrast": 1.07,
+    "saturation": 0.90,
+    "brightness": 1.01,
+    "warmth": 0.03,
+    "vignette": 0.25,
+    "accent_hex": "#EAB308"
+  },
+  "captions": {
+    "preset": "editorial-quote",
+    "words_per_line": 4,
+    "font_size": 52,
+    "primary_color": "#F8FAFC",
+    "active_color": "#EAB308",
+    "bg_color": "#0F0F14CC",
+    "uppercase": false,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 0.96,
+    "bgm_ducking_db": -12.0,
+    "sfx_on_cuts": false
+  }
+}

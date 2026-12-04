@@ -1,0 +1,37 @@
+{
+  "name": "Dev Terminal Mono",
+  "slug": "dev-terminal-mono",
+  "description": "Developer-first monospace typewriter captions with live cursor caret and crisp dark IDE contrast.",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "pacing": {
+    "avg_shot_seconds": 2.5,
+    "min_shot_seconds": 1.6,
+    "max_shot_seconds": 3.4,
+    "shot_durations": [2.0, 2.6, 2.4, 2.8, 2.5],
+    "transition": "cut"
+  },
+  "color_grade": {
+    "contrast": 1.12,
+    "saturation": 0.98,
+    "brightness": 0.98,
+    "warmth": -0.06,
+    "vignette": 0.26,
+    "accent_hex": "#4ADE80"
+  },
+  "captions": {
+    "preset": "typewriter-mono",
+    "words_per_line": 3,
+    "font_size": 54,
+    "primary_color": "#E2E8F0",
+    "active_color": "#4ADE80",
+    "bg_color": "#090D16DD",
+    "uppercase": false,
+    "subject_aware": true
+  },
+  "audio": {
+    "tts_speed": 1.04,
+    "bgm_ducking_db": -15.0,
+    "sfx_on_cuts": true
+  }
+}
